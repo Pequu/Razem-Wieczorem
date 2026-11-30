@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventWorkspaceController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -53,6 +54,18 @@ Route::middleware(['auth'])->group(function () {
         '/events/{event}/activities',
         [EventController::class, 'addActivity']
     )->whereNumber('event')->name('events.activities.store');
+
+    Route::post('/events/join-by-code', [EventWorkspaceController::class, 'joinByCode'])
+        ->middleware('throttle:10,1')
+        ->name('events.join.by-code');
+
+    Route::patch('/events/{event}/answers', [EventWorkspaceController::class, 'updateAnswers'])
+        ->whereNumber('event')
+        ->name('events.answers.update');
+
+    Route::post('/events/{event}/plan', [EventWorkspaceController::class, 'confirmPlan'])
+        ->whereNumber('event')
+        ->name('events.plan.confirm');
 });
 
 require __DIR__.'/settings.php';

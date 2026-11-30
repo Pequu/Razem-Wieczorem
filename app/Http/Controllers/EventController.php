@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreEventRequest;
 use App\Models\Event;
+use App\Support\EventWorkspaceData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -82,10 +83,14 @@ class EventController extends Controller
                         (int) $event->organizer_id === (int) $userId
                             ? route('events.invite', ['code' => $event->invitation_code])
                             : null,
+
+                    'short_invitation' => (int) $event->organizer_id === (int) $userId
+                        ? $event->short_invitation
+                        : null,
                 ];
             });
 
-        return Inertia::render('events/index', ['events' => $events]);
+        return Inertia::render('events/index', ['events' => $events, 'join_by_code_url' => route('events.join.by-code')]);
     }
 
     public function create(): Response
@@ -95,17 +100,13 @@ class EventController extends Controller
 
     public function created(Request $request, Event $event): Response
     {
-        abort_unless(
-            (int) $event->organizer_id === (int) $request->user()->id,
-            403
-        );
+        abort_unless((int) $event->organizer_id === (int) $request->user()->id, 403);
 
         return Inertia::render('events/create', [
             'createdEvent' => [
                 'name' => $event->name,
-                'invitation_url' => route('events.invite', [
-                    'code' => $event->invitation_code,
-                ]),
+                'invitation_url' => route('events.invite', ['code' => $event->invitation_code]),
+                'short_invitation' => $event->short_invitation,
             ],
         ]);
     }
@@ -178,6 +179,12 @@ class EventController extends Controller
             'availability_url' => route('events.availabilities.update', $event),
 
             'add_activity_url' => route('events.activities.store', $event),
+
+            'answers_url' => route('events.answers.update', $event),
+            'confirm_plan_url' => $isOrganizer
+                ? route('events.plan.confirm', $event)
+                : null,
+            ...EventWorkspaceData::forEvent($event, $userId),
         ]);
     }
 
@@ -292,11 +299,20 @@ class EventController extends Controller
                     : null,
                 'place' => $plan->place?->name,
                 'activity' => $plan->activity?->name,
+                'confirmed' => true,
+                'term_id' => $plan->term_id,
+                'activity_proposal_id' => $plan->activity_proposal_id,
+                'place_proposal_id' => $plan->place_proposal_id,
+                'ends_at' => $plan->term
+                    ? substr($plan->term->ends_at, 0, 5)
+                    : null,
             ] : null,
 
             'invitation_url' => $isOrganizer
                 ? route('events.invite', ['code' => $event->invitation_code])
                 : null,
+
+            'short_invitation' => $isOrganizer ? $event->short_invitation : null,
         ];
     }
 
