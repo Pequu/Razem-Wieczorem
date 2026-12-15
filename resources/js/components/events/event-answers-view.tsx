@@ -4,6 +4,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import EventActivityForm from '@/components/events/event-activity-form';
+import EventPlaceProposals from '@/components/events/event-place-proposals';
+import type { PlaceOption } from '@/components/events/event-place-proposals';
 import EventScreen from '@/components/events/event-screen';
 import { Button } from '@/components/ui/button';
 import type { EventDetailsData } from '@/pages/events/show';
@@ -17,8 +19,10 @@ const choices = [
     { value: 'unavailable', label: 'Nie pasuje', selected: 'border-[#8b526a] bg-[#492c3b] text-[#ffd0e1]' },
 ] as const;
 
-export default function EventAnswersView({ event, availabilityUrl, answersUrl, addActivityUrl, activityOptions }: {
+export default function EventAnswersView({ event, availabilityUrl, answersUrl, addActivityUrl, activityOptions, addPlaceUrl, placeOptions }: {
     event: EventDetailsData; availabilityUrl?: string | null; answersUrl?: string | null; addActivityUrl?: string | null; activityOptions?: ActivityOption[];
+    addPlaceUrl?: string | null;
+    placeOptions?: PlaceOption[];
 }) {
     const terms = event.terms ?? [];
     const options = activityOptions;
@@ -92,6 +96,7 @@ export default function EventAnswersView({ event, availabilityUrl, answersUrl, a
                 </div>
             </form>
             {adding && open && <section id="activity-proposal-form" aria-label="Dodaj propozycję aktywności" className={`${eventPanel} mt-4`}><EventActivityForm existingActivities={event.activities ?? []} storeUrl={addActivityUrl} isOpen={open} /></section>}
+            <EventPlaceProposals places={placeOptions} storeUrl={addPlaceUrl} isOpen={open} />
         </EventScreen>
     );
 }

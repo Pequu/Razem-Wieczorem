@@ -4,6 +4,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import EventScreen from '@/components/events/event-screen';
+import EventPlaceProposals from '@/components/events/event-place-proposals';
+import type { PlaceOption } from '@/components/events/event-place-proposals';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import type { EventDetailsData } from '@/pages/events/show';
@@ -17,9 +19,10 @@ function noticeDate(value: string) {
     return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(date);
 }
 
-export default function EventPlanView({ event, notifications, activityOptions, placeOptions, confirmUrl, selectedTermId, startEditing }: {
-    event: EventDetailsData; notifications?: EventNotice[]; activityOptions?: ActivityOption[]; placeOptions?: { id: number; name: string }[];
+export default function EventPlanView({ event, notifications, activityOptions, placeOptions, confirmUrl, selectedTermId, startEditing, addPlaceUrl }: {
+    event: EventDetailsData; notifications?: EventNotice[]; activityOptions?: ActivityOption[]; placeOptions?: PlaceOption[];
     confirmUrl?: string | null; selectedTermId?: number; startEditing: boolean;
+    addPlaceUrl?: string | null;
 }) {
     const organizer = event.role === 'organizer';
     const plan = event.plan;
@@ -78,6 +81,7 @@ export default function EventPlanView({ event, notifications, activityOptions, p
                     <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" className={eventSecondary} disabled={form.processing} onClick={() => { form.reset(); form.clearErrors(); setEditing(false); }}>Anuluj</Button><Button type="submit" className={eventPrimary} disabled={!confirmUrl || !hasSelectedTerm || missingCurrentChoices || form.processing}>{form.processing ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Save aria-hidden="true" />}{form.processing ? 'Zapisywanie…' : 'Zatwierdź plan'}</Button></div>
                 </form>
             </section>}
+            {organizer && editing && <EventPlaceProposals places={placeOptions} storeUrl={addPlaceUrl} isOpen={event.voting_status === 'open'} />}
         </EventScreen>
     );
 }

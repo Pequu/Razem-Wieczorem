@@ -2,6 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, CalendarDays, Check, Copy, Link2, MapPin, Sparkles, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import type { PlaceOption } from '@/components/events/event-place-proposals';
 import EventAnswersView from '@/components/events/event-answers-view';
 import EventResultsView from '@/components/events/event-results-view';
 import EventPlanView from '@/components/events/event-plan-view';
@@ -209,7 +210,7 @@ function EventDetails({event, updateDescriptionUrl, addTermsUrl}: {
     );
 }
 
-export default function EventShow({event = null, join_url = null, update_description_url = null, add_terms_url = null, availability_url = null, add_activity_url = null, answers_url = null, activity_options, place_options, term_results, notifications, confirm_plan_url = null}: {
+export default function EventShow({event = null, join_url = null, update_description_url = null, add_terms_url = null, availability_url = null, add_activity_url = null, answers_url = null, activity_options, place_options, term_results, notifications, confirm_plan_url = null, add_place_url = null}: {
     event?: EventDetailsData | null;
     join_url?: string | null;
     update_description_url?: string | null;
@@ -218,7 +219,8 @@ export default function EventShow({event = null, join_url = null, update_descrip
     add_activity_url?: string | null;
     answers_url?: string | null;
     activity_options?: ActivityOption[];
-    place_options?: { id: number; name: string }[];
+    place_options?: PlaceOption[];
+    add_place_url?: string | null;
     term_results?: TermResult[];
     notifications?: EventNotice[];
     confirm_plan_url?: string | null;
@@ -235,9 +237,9 @@ export default function EventShow({event = null, join_url = null, update_descrip
     }
 
     if (event && (event.role === 'organizer' || event.role === 'member')) {
-        if (activeView === 'answers') return <EventAnswersView key={event.id} event={event} availabilityUrl={availability_url} answersUrl={answers_url} addActivityUrl={add_activity_url} activityOptions={activity_options} />;
+        if (activeView === 'answers') return <EventAnswersView key={event.id} event={event} availabilityUrl={availability_url} answersUrl={answers_url} addActivityUrl={add_activity_url} activityOptions={activity_options} addPlaceUrl={add_place_url} placeOptions={place_options} />;
         if (activeView === 'results') return <EventResultsView key={`${event.id}:${selectedTermId ?? ''}`} event={event} results={term_results} selectedTermId={selectedTermId} />;
-        if (activeView === 'plan') return <EventPlanView key={`${event.id}:${selectedTermId ?? ''}:${query.get('edit') ?? ''}`} event={event} notifications={notifications} activityOptions={activity_options} placeOptions={place_options} confirmUrl={confirm_plan_url} selectedTermId={selectedTermId} startEditing={query.get('edit') === '1'} />;
+        if (activeView === 'plan') return <EventPlanView key={`${event.id}:${selectedTermId ?? ''}:${query.get('edit') ?? ''}`} event={event} notifications={notifications} activityOptions={activity_options} placeOptions={place_options} confirmUrl={confirm_plan_url} selectedTermId={selectedTermId} startEditing={query.get('edit') === '1'} addPlaceUrl={add_place_url} />;
     }
 
     return (
