@@ -180,6 +180,8 @@ class EventController extends Controller
 
             'add_activity_url' => route('events.activities.store', $event),
 
+            'add_place_url' => route('events.places.store', ['event' => $event->id, 'view' => $isOrganizer && $request->query('view') === 'plan' ? 'plan' : 'answers']),
+
             'answers_url' => route('events.answers.update', $event),
             'confirm_plan_url' => $isOrganizer
                 ? route('events.plan.confirm', $event)

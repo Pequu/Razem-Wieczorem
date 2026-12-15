@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventPlaceController;
 use App\Http\Controllers\EventWorkspaceController;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -54,6 +55,10 @@ Route::middleware(['auth'])->group(function () {
         '/events/{event}/activities',
         [EventController::class, 'addActivity']
     )->whereNumber('event')->name('events.activities.store');
+
+    Route::post('/events/{event}/places', [EventPlaceController::class, 'store'])
+        ->whereNumber('event')
+        ->name('events.places.store');
 
     Route::post('/events/join-by-code', [EventWorkspaceController::class, 'joinByCode'])
         ->middleware('throttle:10,1')

@@ -19,7 +19,7 @@ class EventWorkspaceData
         $places = $event->proposals()
             ->where('type', 'place')
             ->orderBy('id')
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'description']);
 
         $memberships = $event->memberships()
             ->with(['availabilities', 'votes'])
@@ -95,6 +95,7 @@ class EventWorkspaceData
             'place_options' => $places->map(fn ($place) => [
                 'id' => $place->id,
                 'name' => $place->name,
+                'description' => $place->description,
             ])->values()->all(),
             'term_results' => $termResults,
             'notifications' => $notifications,
